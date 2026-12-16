@@ -1,0 +1,22 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o snooker.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle assembleRelease
+      - run: cp app/build/outputs/apk/release/app-release.apk snooker.apk
+      - run: gh release create "v$GITHUB_RUN_NUMBER" snooker.apk --title "v$GITHUB_RUN_NUMBER" --notes "" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
